@@ -1,0 +1,1207 @@
+﻿@{
+    ViewData["Title"] = "Your Watchlist - Movie Diary";
+}
+
+@section ExtraHead {
+    <style>
+        /* Watchlist specific styles */
+        .page-header {
+            background: var(--surface);
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .watchlist-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .stat-card {
+            background: var(--surface-light);
+            padding: 1.5rem;
+            border-radius: var(--border-radius-lg);
+            text-align: center;
+            border: 1px solid var(--border);
+            transition: var(--transition);
+        }
+
+            .stat-card:hover {
+                border-color: var(--primary);
+                transform: translateY(-4px);
+                box-shadow: var(--shadow-glow);
+            }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .filter-bar {
+            background: var(--surface);
+            padding: 1.5rem;
+            border-radius: var(--border-radius-lg);
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-box {
+            flex: 2;
+            min-width: 250px;
+            position: relative;
+        }
+
+            .search-box input {
+                width: 100%;
+                padding: 0.75rem 1rem 0.75rem 2.5rem;
+                background: var(--surface-light);
+                border: 2px solid var(--border);
+                border-radius: var(--border-radius-md);
+                color: var(--text-primary);
+                font-size: 1rem;
+                transition: var(--transition);
+            }
+
+                .search-box input:focus {
+                    border-color: var(--primary);
+                    box-shadow: var(--shadow-glow);
+                    outline: none;
+                }
+
+            .search-box i {
+                position: absolute;
+                left: 0.75rem;
+                top: 50%;
+                transform: translateY(-50%);
+                color: var(--text-muted);
+                font-size: 1.1rem;
+                pointer-events: none;
+            }
+
+        .sort-select {
+            flex: 1;
+            min-width: 150px;
+            background: var(--surface-light);
+            border: 2px solid var(--border);
+            color: var(--text-primary);
+            padding: 0.75rem 1rem;
+            border-radius: var(--border-radius-md);
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+            .sort-select:focus {
+                border-color: var(--primary);
+                box-shadow: var(--shadow-glow);
+                outline: none;
+            }
+
+        .clear-search {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--border-radius-md);
+            transition: var(--transition);
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+            .clear-search:hover {
+                border-color: var(--primary);
+                color: var(--primary);
+            }
+
+        /* ==================== MODERN HOVER OVERLAY STYLES ==================== */
+        .movie-card {
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+            background: var(--surface);
+            border-radius: var(--border-radius-lg);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+            .movie-card:hover {
+                transform: scale(1.03);
+                z-index: 10;
+                box-shadow: var(--shadow-lg), var(--shadow-glow);
+            }
+
+        .movie-poster-container {
+            position: relative;
+            width: 100%;
+            padding-top: 150%;
+            overflow: hidden;
+            background: var(--surface-light);
+        }
+
+        .movie-poster {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .movie-card:hover .movie-poster {
+            transform: scale(1.05);
+        }
+
+        /* HOVER OVERLAY - Netflix style */
+        .movie-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient( to bottom, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.9) 50%, rgba(0, 0, 0, 0.95) 100% );
+            backdrop-filter: blur(2px);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 1.5rem;
+            border-radius: var(--border-radius-lg);
+            pointer-events: none;
+        }
+
+        .movie-card:hover .movie-overlay {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Overlay content */
+        .overlay-title {
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            line-height: 1.3;
+        }
+
+        .overlay-added-info {
+            color: var(--primary);
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+            .overlay-added-info i {
+                color: var(--primary);
+            }
+
+        .overlay-rating {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .overlay-stars {
+            color: #ffc107;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+
+        .overlay-rating-value {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .overlay-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .overlay-btn {
+            padding: 0.6rem;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+            .overlay-btn i {
+                font-size: 1rem;
+            }
+
+        .btn-watched {
+            background: var(--primary);
+            color: white;
+        }
+
+            .btn-watched:hover {
+                background: var(--primary-dark);
+                transform: scale(1.02);
+            }
+
+        .btn-rate {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+            .btn-rate:hover {
+                background: rgba(255, 255, 255, 0.3);
+            }
+
+        .btn-remove-watchlist {
+            background: #dc3545;
+            color: white;
+        }
+
+            .btn-remove-watchlist:hover {
+                background: #c82333;
+                transform: scale(1.02);
+            }
+
+        .btn-details {
+            background: transparent;
+            color: white;
+            border: 1px solid var(--primary);
+        }
+
+            .btn-details:hover {
+                background: var(--primary);
+            }
+
+        /* Hide old movie-info section */
+        .movie-info {
+            display: none;
+        }
+
+        .remove-overlay {
+            display: none;
+        }
+
+        /* Movies grid */
+        .movies-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1.5rem;
+            padding: 1rem 0;
+        }
+
+        .result-count {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin: 0.5rem 0 1rem 1rem;
+            padding: 0.5rem;
+            background: var(--surface-light);
+            border-radius: var(--border-radius-sm);
+            display: inline-block;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: var(--surface);
+            border-radius: var(--border-radius-lg);
+            border: 2px dashed var(--border);
+            margin: 2rem 0;
+        }
+
+            .empty-state i {
+                font-size: 5rem;
+                color: var(--primary);
+                margin-bottom: 1.5rem;
+            }
+
+            .empty-state h3 {
+                color: var(--text-primary);
+                margin-bottom: 1rem;
+            }
+
+            .empty-state p {
+                color: var(--text-muted);
+                margin-bottom: 2rem;
+            }
+
+        .suggestions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .suggestion-card {
+            background: var(--surface-light);
+            border-radius: var(--border-radius-md);
+            overflow: hidden;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid var(--border);
+        }
+
+            .suggestion-card:hover {
+                transform: translateY(-4px);
+                border-color: var(--primary);
+                box-shadow: var(--shadow-glow);
+            }
+
+            .suggestion-card img {
+                width: 100%;
+                height: 150px;
+                object-fit: cover;
+            }
+
+        .suggestion-info {
+            padding: 1rem;
+        }
+
+        .suggestion-title {
+            color: var(--text-primary);
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .suggestion-year {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid var(--surface-light);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @@keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .filter-bar {
+                flex-direction: column;
+            }
+
+            .search-box, .sort-select, .clear-search {
+                width: 100%;
+            }
+
+            .movies-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+}
+
+<!-- Page Header -->
+<section class="page-header">
+    <div class="container">
+        <h1 class="section-title text-center">Your Watchlist</h1>
+        <p class="section-subtitle text-center">Movies you want to watch, all in one place</p>
+
+        <!-- Stats Cards -->
+        <div class="watchlist-stats" id="statsContainer">
+            <div class="stat-card">
+                <i class="bi bi-bookmark-star stat-icon"></i>
+                <div class="stat-value" id="totalCount">0</div>
+                <div class="stat-label">Movies in Watchlist</div>
+            </div>
+            <div class="stat-card">
+                <i class="bi bi-clock-history stat-icon"></i>
+                <div class="stat-value" id="avgTime">0</div>
+                <div class="stat-label">Avg. Days in List</div>
+            </div>
+            <div class="stat-card">
+                <i class="bi bi-film stat-icon"></i>
+                <div class="stat-value" id="oldestItem">0</div>
+                <div class="stat-label">Oldest Item (Days)</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+        <div class="search-box">
+            <i class="bi bi-search"></i>
+            <input type="text" id="watchlistSearch" placeholder="Search your watchlist...">
+        </div>
+        <select class="sort-select" id="sortSelect">
+            <option value="recent">Recently Added</option>
+            <option value="oldest">Oldest First</option>
+            <option value="title">Title A-Z</option>
+            <option value="rating">Highest Rated</option>
+        </select>
+        <button class="clear-search" id="clearBtn" style="display: none;">
+            <i class="bi bi-x-lg"></i> Clear
+        </button>
+    </div>
+
+    <!-- Result Count -->
+    <div class="result-count" id="resultCount"></div>
+
+    <!-- Loading State -->
+    <div id="loading" class="text-center my-5" style="display:none;">
+        <div class="spinner mx-auto"></div>
+        <p class="mt-3" style="color: var(--primary);">Loading your watchlist...</p>
+    </div>
+
+    <!-- Error State -->
+    <div id="error" class="alert alert-danger text-center" style="display:none;"></div>
+
+    <!-- Movies Grid -->
+    <div id="moviesGrid" class="movies-grid"></div>
+
+    <!-- Empty State with Suggestions -->
+    <div id="emptyState" class="empty-state" style="display:none;">
+        <i class="bi bi-bookmark-plus"></i>
+        <h3>Your watchlist is empty</h3>
+        <p>Start building your watchlist by adding movies you want to see!</p>
+        <a href="/home" class="btn btn-primary">
+            <i class="bi bi-search"></i> Discover Movies
+        </a>
+
+        <!-- Popular Suggestions -->
+        <div id="suggestions" style="margin-top: 3rem; display:none;">
+            <h4 class="text-primary mb-3">Popular Movies You Might Like</h4>
+            <div class="suggestions-grid" id="suggestionsGrid"></div>
+        </div>
+    </div>
+</div>
+
+@section ExtraScripts {
+    <script>
+        // ==================== STATE MANAGEMENT ====================
+        let watchlistItems = [];
+        let filteredItems = [];
+        let popularMovies = [];
+        let currentSort = 'recent';
+        let currentSearch = '';
+
+        // ==================== INITIAL LOAD ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Watchlist page loaded');
+            fetchWatchlist();
+            fetchPopularMovies();
+            createRateModal();
+            createDetailModal();
+
+            const searchInput = document.getElementById('watchlistSearch');
+            if (searchInput) {
+                searchInput.addEventListener('input', function(e) {
+                    currentSearch = this.value.toLowerCase().trim();
+                    const clearBtn = document.getElementById('clearBtn');
+                    if (clearBtn) {
+                        clearBtn.style.display = currentSearch ? 'inline-block' : 'none';
+                    }
+                    applyFilters();
+                });
+            }
+
+            const sortSelect = document.getElementById('sortSelect');
+            if (sortSelect) {
+                sortSelect.addEventListener('change', function() {
+                    currentSort = this.value;
+                    applyFilters();
+                });
+            }
+
+            const clearBtn = document.getElementById('clearBtn');
+            if (clearBtn) {
+                clearBtn.addEventListener('click', function() {
+                    const searchInput = document.getElementById('watchlistSearch');
+                    if (searchInput) {
+                        searchInput.value = '';
+                        currentSearch = '';
+                    }
+                    clearBtn.style.display = 'none';
+                    applyFilters();
+                });
+            }
+        });
+                function fetchWatchlist() {
+            showLoading(true);
+
+            fetch('/api/watchlist/')
+                .then(r => r.json())
+                .then(data => {
+                    console.log('Raw watchlist API response:', data); // Debug log
+
+                    if (!data.success) {
+                        showError('Failed to load watchlist. Please try again.');
+                        return;
+                    }
+
+                    watchlistItems = data.movies || [];
+                    console.log('Processed watchlist items:', watchlistItems);
+
+                    if (watchlistItems.length === 0) {
+                        showEmptyState(true);
+                        return;
+                    }
+
+                    // Ensure each item has added_at
+                    watchlistItems = watchlistItems.map(item => ({
+                        ...item,
+                        added_at: item.added_at || item.addedAt || new Date().toISOString()
+                    }));
+
+                    processItems();
+                    updateStats();
+                    filteredItems = [...watchlistItems];
+                    applyFilters();
+                    showEmptyState(false);
+                })
+                .catch(err => {
+                    console.error('Error fetching watchlist:', err);
+                    showError('Error loading your watchlist. Please try again.');
+                })
+                .finally(() => showLoading(false));
+        }
+
+        function fetchPopularMovies() {
+            fetch('/api/movies/')
+                .then(r => r.json())
+                .then(data => {
+                    popularMovies = data.slice(0, 6);
+                    renderSuggestions();
+                })
+                .catch(err => console.error('Error fetching popular movies:', err));
+        }
+
+        // ==================== UI HELPERS ====================
+        function showLoading(show) {
+            const loading = document.getElementById('loading');
+            if (loading) loading.style.display = show ? 'block' : 'none';
+        }
+
+        function showError(msg) {
+            const err = document.getElementById('error');
+            if (err) {
+                err.style.display = msg ? 'block' : 'none';
+                err.textContent = msg || '';
+            }
+        }
+
+        function showEmptyState(show) {
+            const emptyState = document.getElementById('emptyState');
+            const moviesGrid = document.getElementById('moviesGrid');
+            if (emptyState) emptyState.style.display = show ? 'block' : 'none';
+            if (moviesGrid) moviesGrid.style.display = show ? 'none' : 'grid';
+            if (show && popularMovies.length > 0) {
+                const suggestions = document.getElementById('suggestions');
+                if (suggestions) suggestions.style.display = 'block';
+            }
+        }
+
+        // ==================== PROCESSING ====================
+        function processItems() {
+            const now = new Date();
+            watchlistItems.forEach(item => {
+                const addedDate = new Date(item.added_at);
+                const diffTime = Math.abs(now - addedDate);
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                item.daysAgo = diffDays;
+            });
+        }
+
+        function updateStats() {
+            const totalCount = document.getElementById('totalCount');
+            const avgTime = document.getElementById('avgTime');
+            const oldestItem = document.getElementById('oldestItem');
+
+            if (totalCount) totalCount.textContent = watchlistItems.length;
+
+            if (watchlistItems.length > 0) {
+                const avgDays = Math.round(watchlistItems.reduce((sum, i) => sum + i.daysAgo, 0) / watchlistItems.length);
+                if (avgTime) avgTime.textContent = avgDays;
+
+                const oldest = Math.max(...watchlistItems.map(i => i.daysAgo));
+                if (oldestItem) oldestItem.textContent = oldest;
+            }
+        }
+
+        // ==================== FILTERING ====================
+        function applyFilters() {
+            if (!watchlistItems || watchlistItems.length === 0) return;
+
+            filteredItems = watchlistItems.filter(item =>
+                item.title.toLowerCase().includes(currentSearch)
+            );
+
+            switch(currentSort) {
+                case 'recent':
+                    filteredItems.sort((a, b) => new Date(b.added_at) - new Date(a.added_at));
+                    break;
+                case 'oldest':
+                    filteredItems.sort((a, b) => new Date(a.added_at) - new Date(b.added_at));
+                    break;
+                case 'title':
+                    filteredItems.sort((a, b) => a.title.localeCompare(b.title));
+                    break;
+                case 'rating':
+                    filteredItems.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+                    break;
+            }
+
+            const resultCount = document.getElementById('resultCount');
+            if (resultCount) {
+                resultCount.textContent = `Showing ${filteredItems.length} of ${watchlistItems.length} movies`;
+            }
+
+            renderWatchlist(filteredItems);
+        }
+
+                function renderWatchlist(items) {
+            const grid = document.getElementById('moviesGrid');
+            if (!grid) return;
+
+            grid.innerHTML = '';
+
+            if (items.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1/-1;">
+                        <i class="bi bi-search"></i>
+                        <h3>No matches found</h3>
+                        <p>No movies match your search "${currentSearch}"</p>
+                        <button class="btn btn-primary" onclick="clearSearch()">Clear Search</button>
+                    </div>
+                `;
+                return;
+            }
+
+            items.forEach(item => {
+                console.log('Rendering watchlist item:', item); // Debug log
+
+                // Safely access properties with fallbacks
+                const movieId = item.id || item.movieId || 0;
+                const title = item.title || 'Unknown Title';
+                const poster = item.poster || item.poster_path || '';
+                const rating = item.rating || item.vote_average || 0;
+                const description = item.description || item.overview || 'No description available.';
+                const addedAt = item.added_at || item.addedAt || new Date().toISOString();
+                const releaseDate = item.release_date || item.releaseDate || '';
+
+                // Calculate days ago
+                const addedDate = new Date(addedAt);
+                const now = new Date();
+                const diffTime = Math.abs(now - addedDate);
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+                const formattedAddedDate = addedDate.toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                });
+
+                // Format rating stars
+                const ratingStars = rating ? '★'.repeat(Math.floor(rating/2)) + '☆'.repeat(5 - Math.floor(rating/2)) : '';
+
+                // Format release year
+                const releaseYear = releaseDate ? new Date(releaseDate).getFullYear() : 'TBA';
+
+                const posterPlaceholder = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='450' viewBox='0 0 300 450'%3E%3Crect width='300' height='450' fill='%231a1a1a'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial' font-size='18' fill='%23bb86fc'%3ENo Poster%3C/text%3E%3C/svg%3E`;
+
+                const card = document.createElement('div');
+                card.className = 'fade-in movie-card';
+                card.innerHTML = `
+                    <div class="movie-poster-container">
+                        <img src='${poster || posterPlaceholder}'
+                             class='movie-poster'
+                             alt='${title}'
+                             loading="lazy"
+                             onerror="this.onerror=null; this.src='${posterPlaceholder}';">
+
+                        <!-- HOVER OVERLAY - Netflix Style -->
+                        <div class="movie-overlay">
+                            <div class="overlay-title">${title}</div>
+
+                            <div class="overlay-added-info">
+                                <i class="bi bi-clock"></i> Added ${diffDays} days ago (${formattedAddedDate})
+                            </div>
+
+                            ${rating ? `
+                            <div class="overlay-rating">
+                                <span class="overlay-stars">${ratingStars}</span>
+                                <span class="overlay-rating-value">${rating.toFixed(1)}</span>
+                            </div>
+                            ` : ''}
+
+                            <div class="overlay-actions">
+                                <button class="overlay-btn btn-watched"
+                                        onclick="markAsWatched(${movieId}, '${title.replace(/'/g, "\\'")}')">
+                                    <i class="bi bi-check-lg"></i> Mark as Watched
+                                </button>
+
+                                <button class="overlay-btn btn-rate"
+                                        onclick="showRateModal(event, ${movieId}, '${title.replace(/'/g, "\\'")}')">
+                                    <i class="bi bi-star"></i> Rate
+                                </button>
+
+                                <button class="overlay-btn btn-remove-watchlist"
+                                        onclick="removeFromWatchlist(${movieId}, '${title.replace(/'/g, "\\'")}')">
+                                    <i class="bi bi-bookmark-dash"></i> Remove
+                                </button>
+
+                                <button class="overlay-btn btn-details"
+                                        onclick="showMovieDetail(${movieId})">
+                                    <i class="bi bi-info-circle"></i> Details
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function renderSuggestions() {
+            const grid = document.getElementById('suggestionsGrid');
+            if (!grid) return;
+
+            grid.innerHTML = '';
+            popularMovies.forEach(movie => {
+                const year = movie.release_date ? new Date(movie.release_date).getFullYear() : 'TBA';
+                const card = document.createElement('div');
+                card.className = 'suggestion-card';
+                card.onclick = () => showMovieDetail(movie.id);
+                card.innerHTML = `
+                    <img src='${movie.poster || 'https://via.placeholder.com/200x150/1a1a1a/bb86fc?text=No+Image'}'
+                         alt='${movie.title}'
+                         onerror="this.src='https://via.placeholder.com/200x150/1a1a1a/bb86fc?text=No+Image'">
+                    <div class="suggestion-info">
+                        <div class="suggestion-title">${movie.title}</div>
+                        <div class="suggestion-year">${year}</div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // ==================== ACTIONS ====================
+        window.removeFromWatchlist = function(movieId, title) {
+            if (confirm(`Remove "${title}" from your watchlist?`)) {
+                fetch('/api/watchlist/remove/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ tmdb_id: movieId })
+                })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        watchlistItems = watchlistItems.filter(item => item.id !== movieId);
+                        filteredItems = filteredItems.filter(item => item.id !== movieId);
+                        applyFilters();
+                        updateStats();
+
+                        if (watchlistItems.length === 0) {
+                            showEmptyState(true);
+                        }
+                    } else {
+                        alert(data.error || 'Failed to remove movie.');
+                    }
+                })
+                .catch(err => {
+                    console.error('Error removing movie:', err);
+                    alert('Failed to remove movie. Please try again.');
+                });
+            }
+        };
+
+        function markAsWatched(movieId, title) {
+            showRateModal(null, movieId, title);
+        }
+
+        function clearSearch() {
+            const searchInput = document.getElementById('watchlistSearch');
+            if (searchInput) {
+                searchInput.value = '';
+            }
+            currentSearch = '';
+            const clearBtn = document.getElementById('clearBtn');
+            if (clearBtn) {
+                clearBtn.style.display = 'none';
+            }
+            applyFilters();
+        }
+
+        // ==================== MODALS ====================
+        function createRateModal() {
+            if (document.getElementById('rateModal')) return;
+
+            const modal = document.createElement('div');
+            modal.className = 'modal fade';
+            modal.id = 'rateModal';
+            modal.tabIndex = -1;
+            modal.innerHTML = `
+                <div class='modal-dialog'>
+                    <div class='modal-content'>
+                        <div class='modal-header'>
+                            <h5 class='modal-title' id='rateModalTitle'>Rate Movie</h5>
+                            <button type='button' class='btn-close' data-bs-dismiss='modal' aria-label='Close'></button>
+                        </div>
+                        <div class='modal-body'>
+                            <div id='rateModalMovie' class='text-muted mb-3'></div>
+                            <div class="rating-input-group">
+                                <label class="form-label">Your Rating (1-10)</label>
+                                <input type='range' min='1' max='10' value='5' id='ratingSlider' class='form-range'>
+                                <div class="d-flex justify-content-between align-items-center mt-2">
+                                    <span class="badge badge-rating" id="ratingValue">5/10</span>
+                                    <input type='number' min='1' max='10' id='ratingInput' class='form-control' style="width:100px;" value='5'>
+                                </div>
+                            </div>
+                        </div>
+                        <div class='modal-footer'>
+                            <button type='button' class='btn btn-secondary' data-bs-dismiss='modal'>Cancel</button>
+                            <button type='button' class='btn btn-primary' id='rateSubmitBtn'>Submit Rating</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+        window.showRateModal = function(e, tmdbId, title, currentRating) {
+            if (e) e.stopPropagation();
+
+            // Check if detail modal is open and close it
+            const detailModal = document.getElementById('detailModal');
+            if (detailModal && detailModal.classList.contains('show')) {
+                const bsDetailModal = bootstrap.Modal.getInstance(detailModal);
+                if (bsDetailModal) {
+                    bsDetailModal.hide();
+                    setTimeout(() => {
+                        actuallyShowRateModal(tmdbId, title, currentRating);
+                    }, 300);
+                    return;
+                }
+            }
+
+            actuallyShowRateModal(tmdbId, title, currentRating);
+        };
+
+        // Extract the actual rate modal logic to a separate function
+        function actuallyShowRateModal(tmdbId, title, currentRating) {
+            createRateModal();
+
+            document.getElementById('rateModalTitle').textContent = `Rate: ${title}`;
+            document.getElementById('rateModalMovie').textContent = currentRating ?
+                `Your current rating: ${currentRating}/10` : '';
+
+            const ratingSlider = document.getElementById('ratingSlider');
+            const ratingInput = document.getElementById('ratingInput');
+            const ratingValue = document.getElementById('ratingValue');
+
+            const initialValue = currentRating || 5;
+            ratingSlider.value = initialValue;
+            ratingInput.value = initialValue;
+            ratingValue.textContent = `${initialValue}/10`;
+
+            ratingSlider.oninput = function() {
+                ratingInput.value = this.value;
+                ratingValue.textContent = `${this.value}/10`;
+            };
+
+            ratingInput.oninput = function() {
+                let val = parseInt(this.value) || 5;
+                if (val < 1) val = 1;
+                if (val > 10) val = 10;
+                ratingSlider.value = val;
+                ratingValue.textContent = `${val}/10`;
+            };
+
+            const modal = new bootstrap.Modal(document.getElementById('rateModal'));
+            modal.show();
+
+            document.getElementById('rateSubmitBtn').onclick = function() {
+                const val = parseInt(ratingInput.value);
+
+                function submitRating(force = false) {
+                    const body = { tmdb_id: tmdbId, rating: val };
+                    if (force) body.force = true;
+
+                    fetch('/api/your-movies/add/', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(body)
+                    })
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data.success) {
+                            alert('Rating submitted successfully!');
+                            modal.hide();
+                            // Refresh the page data
+                            if (typeof fetchUserMovies === 'function') {
+                                fetchUserMovies();
+                            } else if (typeof fetchMovies === 'function') {
+                                fetchMovies();
+                            } else if (typeof fetchWatchlist === 'function') {
+                                fetchWatchlist();
+                            }
+                        } else if (data.already_watched || data.already_rated) {
+                            if (confirm(data.message)) {
+                                submitRating(true);
+                            }
+                        } else {
+                            alert(data.error || 'Failed to submit rating.');
+                        }
+                    })
+                    .catch(err => {
+                        console.error('Rating error:', err);
+                        alert('Failed to submit rating. Please try again.');
+                    });
+                }
+
+                submitRating(false);
+            };
+        }
+
+        function createDetailModal() {
+            if (document.getElementById('detailModal')) return;
+
+            const modal = document.createElement('div');
+            modal.className = 'modal fade';
+            modal.id = 'detailModal';
+            modal.tabIndex = -1;
+            modal.innerHTML = `
+                <div class='modal-dialog modal-lg'>
+                    <div class='modal-content'>
+                        <div class='modal-header'>
+                            <h5 class='modal-title' id='detailModalTitle'>Movie Details</h5>
+                            <button type='button' class='btn-close' data-bs-dismiss='modal' aria-label='Close'></button>
+                        </div>
+                        <div class='modal-body' id='detailModalBody'>
+                            <div class="text-center">
+                                <div class="spinner mx-auto"></div>
+                                <p class="mt-3 text-muted">Loading movie details...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        window.showMovieDetail = function(tmdbId) {
+            createDetailModal();
+
+            const modalEl = document.getElementById('detailModal');
+            const modal = new bootstrap.Modal(modalEl);
+            modal.show();
+
+            fetch(`/api/movie/${tmdbId}/`)
+                .then(r => r.json())
+                .then(m => {
+                    document.getElementById('detailModalTitle').textContent = m.title;
+
+                    const posterPlaceholder = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='750' viewBox='0 0 500 750'%3E%3Crect width='500' height='750' fill='%231a1a1a'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial' font-size='24' fill='%23bb86fc'%3ENo Poster%3C/text%3E%3C/svg%3E`;
+
+                    let posterUrl = posterPlaceholder;
+                    if (m.posterPath) posterUrl = `https://image.tmdb.org/t/p/w500${m.posterPath}`;
+                    else if (m.poster_path) posterUrl = `https://image.tmdb.org/t/p/w500${m.poster_path}`;
+                    else if (m.backdrop_path) posterUrl = `https://image.tmdb.org/t/p/w500${m.backdrop_path}`;
+
+                    const genres = (m.genres || []).map(g => `<span class='badge badge-genre'>${g.name}</span>`).join(' ');
+
+                    let releaseDate = 'Unknown';
+                    if (m.releaseDate) {
+                        try {
+                            const date = new Date(m.releaseDate);
+                            if (!isNaN(date.getTime())) {
+                                releaseDate = date.toLocaleDateString('en-US', {
+                                    year: 'numeric', month: 'long', day: 'numeric'
+                                });
+                            }
+                        } catch { releaseDate = m.releaseDate; }
+                    } else if (m.release_date) {
+                        try {
+                            const date = new Date(m.release_date);
+                            if (!isNaN(date.getTime())) {
+                                releaseDate = date.toLocaleDateString('en-US', {
+                                    year: 'numeric', month: 'long', day: 'numeric'
+                                });
+                            }
+                        } catch { releaseDate = m.release_date; }
+                    }
+
+                    let rating = 'N/A';
+                    if (m.voteAverage) rating = m.voteAverage.toFixed(1);
+                    else if (m.vote_average) rating = m.vote_average.toFixed(1);
+
+                    let runtimeText = '';
+                    if (m.runtime && m.runtime !== 'N/A') {
+                        const runtimeNum = parseInt(m.runtime);
+                        if (!isNaN(runtimeNum)) {
+                            const hours = Math.floor(runtimeNum / 60);
+                            const minutes = runtimeNum % 60;
+                            runtimeText = hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
+                        }
+                    }
+
+                    const inWatchlist = watchlistItems.some(item => item.id === m.id);
+
+                    document.getElementById('detailModalBody').innerHTML = `
+                        <div class='row'>
+                            <div class='col-md-4'>
+                                <div class="movie-poster-container" style="padding-top: 150%;">
+                                    <img src='${posterUrl}'
+                                         alt='${m.title}'
+                                         class='movie-poster'
+                                         onerror="this.onerror=null; this.src='${posterPlaceholder}';">
+                                </div>
+                            </div>
+                            <div class='col-md-8'>
+                                <h4 class="text-primary mb-3">${m.title}</h4>
+
+                                <div class="movie-meta mb-3">
+                                    <span><i class='bi bi-calendar3'></i> ${releaseDate}</span>
+                                    <span><i class='bi bi-star-fill' style='color:#ffc107;'></i> ${rating}</span>
+                                    ${runtimeText ? `<span><i class='bi bi-clock'></i> ${runtimeText}</span>` : ''}
+                                </div>
+
+                                <div class="mb-3">${genres}</div>
+
+                                <div class="mb-4">
+                                    <h6 class="text-primary">Overview</h6>
+                                    <p>${m.overview || 'No description available.'}</p>
+                                </div>
+
+                                <div class="d-flex gap-2 flex-wrap">
+                                    <button class="btn ${inWatchlist ? 'btn-danger' : 'btn-success'}"
+                                            onclick="addToWatchlistFromDetail(${m.id})">
+                                        <i class="bi ${inWatchlist ? 'bi-bookmark-dash' : 'bi-bookmark-plus'}"></i>
+                                        ${inWatchlist ? 'Remove from Watchlist' : 'Add to Watchlist'}
+                                    </button>
+                                    <button class="btn btn-warning"
+                                            onclick="showRateModal(event, ${m.id}, '${m.title.replace(/'/g, "\\'")}')">
+                                        <i class="bi bi-star"></i> Rate
+                                    </button>
+                                    <a href='https://www.themoviedb.org/movie/${m.id}' target='_blank' class='btn btn-primary'>
+                                        <i class='bi bi-box-arrow-up-right'></i> View on TMDb
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                })
+                .catch(err => {
+                    console.error('Error fetching movie details:', err);
+                    document.getElementById('detailModalBody').innerHTML = `
+                        <div class="text-center text-danger">
+                            <i class="bi bi-exclamation-triangle" style="font-size: 3rem;"></i>
+                            <p class="mt-3">Failed to load movie details. Please try again.</p>
+                        </div>
+                    `;
+                });
+        };
+
+        window.addToWatchlistFromDetail = function(movieId) {
+            const inWatchlist = watchlistItems.some(item => item.id === movieId);
+            const endpoint = inWatchlist ? 'remove' : 'add';
+
+            fetch(`/api/watchlist/${endpoint}/`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ tmdb_id: movieId })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    alert(inWatchlist ? 'Removed from watchlist!' : 'Added to watchlist!');
+                    fetchWatchlist();
+                    bootstrap.Modal.getInstance(document.getElementById('detailModal')).hide();
+                } else {
+                    alert(data.error || `Failed to ${endpoint} watchlist.`);
+                }
+            })
+            .catch(err => {
+                console.error('Error updating watchlist:', err);
+                alert('Failed to update watchlist. Please try again.');
+            });
+        };
+
+        window.addToWatchlist = function(movieId) {
+            fetch('/api/watchlist/add/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ tmdb_id: movieId })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Added to watchlist!');
+                    fetchWatchlist();
+                } else {
+                    alert(data.error || 'Failed to add to watchlist.');
+                }
+            })
+            .catch(err => {
+                console.error('Error adding to watchlist:', err);
+                alert('Failed to add to watchlist. Please try again.');
+            });
+        };
+
+        function formatDate(dateString) {
+            if (!dateString) return 'Unknown';
+            try {
+                return new Date(dateString).toLocaleDateString('en-US', {
+                    year: 'numeric', month: 'long', day: 'numeric'
+                });
+            } catch {
+                return 'Unknown';
+            }
+        }
+                // ==================== MODAL MANAGEMENT ====================
+        // Close detail modal before opening rate modal
+        function openRateModalFromDetail(e, tmdbId, title, currentRating) {
+            if (e) e.stopPropagation();
+
+            // Close detail modal first
+            const detailModal = bootstrap.Modal.getInstance(document.getElementById('detailModal'));
+            if (detailModal) {
+                detailModal.hide();
+
+                // Wait for detail modal to close before opening rate modal
+                setTimeout(() => {
+                    showRateModal(null, tmdbId, title, currentRating);
+                }, 300);
+            } else {
+                showRateModal(null, tmdbId, title, currentRating);
+            }
+        }
+    </script>
+}

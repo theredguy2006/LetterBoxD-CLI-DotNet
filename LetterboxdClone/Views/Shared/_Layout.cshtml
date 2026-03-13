@@ -1,0 +1,927 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Movie Diary - Track, rate, and discover movies with personalized recommendations">
+    <title>@ViewData["Title"] - Movie Diary</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        /* Modern Root Variables */
+        :root {
+            --primary: #bb86fc;
+            --primary-dark: #9c4dcc;
+            --primary-light: #dbb2ff;
+            --secondary: #03dac6;
+            --background: #0a0a0a;
+            --surface: #1a1a1a;
+            --surface-light: #2a2a2a;
+            --text-primary: #ffffff;
+            --text-secondary: #e0e0e0;
+            --text-muted: #a0a0a0;
+            --border: #333333;
+            --error: #cf6679;
+            --success: #4caf50;
+            --gradient: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.2);
+            --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.4);
+            --shadow-glow: 0 0 20px rgba(187, 134, 252, 0.3);
+            --border-radius-sm: 8px;
+            --border-radius-md: 12px;
+            --border-radius-lg: 20px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Base Styles */
+        body {
+            background: var(--background);
+            color: var(--text-secondary);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 16px;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+        /* Typography */
+        h1, h2, h3, h4, h5, h6 {
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+        }
+
+        h1 {
+            font-size: 3rem;
+        }
+
+        h2 {
+            font-size: 2.5rem;
+        }
+
+        h3 {
+            font-size: 2rem;
+        }
+
+        h4 {
+            font-size: 1.5rem;
+        }
+
+        /* Modern Navbar */
+        .navbar {
+            background: rgba(26, 26, 26, 0.95) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(187, 134, 252, 0.2);
+            padding: 0.5rem 2rem !important;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+            .navbar-brand img {
+                width: 48px;
+                height: 48px;
+                border-radius: 50%;
+                object-fit: cover;
+                border: 2px solid var(--primary);
+                transition: var(--transition);
+            }
+
+            .navbar-brand:hover img {
+                transform: scale(1.05);
+                box-shadow: var(--shadow-glow);
+            }
+
+        .navbar-title-text {
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 1.5rem;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-link {
+            color: var(--text-secondary) !important;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem !important;
+            margin: 0 0.25rem;
+            border-radius: var(--border-radius-sm);
+            transition: var(--transition);
+            position: relative;
+        }
+
+            .nav-link::after {
+                content: '';
+                position: absolute;
+                bottom: 0;
+                left: 50%;
+                transform: translateX(-50%) scaleX(0);
+                width: 80%;
+                height: 2px;
+                background: var(--primary);
+                transition: var(--transition);
+            }
+
+            .nav-link:hover {
+                color: var(--primary) !important;
+                background: rgba(187, 134, 252, 0.1);
+            }
+
+                .nav-link:hover::after {
+                    transform: translateX(-50%) scaleX(1);
+                }
+
+        /* Modern Search Bar */
+        .search-bar {
+            position: relative;
+            width: 300px;
+        }
+
+            .search-bar input {
+                width: 100%;
+                padding: 0.75rem 1rem 0.75rem 3rem;
+                background: var(--surface-light);
+                border: 2px solid var(--border);
+                border-radius: 50px;
+                color: var(--text-primary);
+                font-size: 0.95rem;
+                transition: var(--transition);
+            }
+
+                .search-bar input:focus {
+                    border-color: var(--primary);
+                    box-shadow: var(--shadow-glow);
+                    outline: none;
+                }
+
+            .search-bar::before {
+                content: '\F52A';
+                font-family: 'bootstrap-icons';
+                position: absolute;
+                left: 1rem;
+                top: 50%;
+                transform: translateY(-50%);
+                color: var(--text-muted);
+                font-size: 1.2rem;
+                pointer-events: none;
+            }
+
+        /* User Dropdown */
+        .dropdown-menu {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius-md);
+            box-shadow: var(--shadow-lg);
+            padding: 0.5rem;
+            min-width: 200px;
+        }
+
+        .dropdown-item {
+            color: var(--text-secondary);
+            border-radius: var(--border-radius-sm);
+            padding: 0.75rem 1rem;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+            .dropdown-item i {
+                font-size: 1.2rem;
+                color: var(--primary);
+            }
+
+            .dropdown-item:hover {
+                background: var(--primary);
+                color: white;
+                transform: translateX(5px);
+            }
+
+                .dropdown-item:hover i {
+                    color: white;
+                }
+
+        .dropdown-divider {
+            border-top-color: var(--border);
+            margin: 0.5rem 0;
+        }
+
+        #userPfp {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+            #userPfp:hover {
+                transform: scale(1.05);
+                box-shadow: var(--shadow-glow);
+            }
+
+        /* Modern Movie Card */
+        .movie-card {
+            background: var(--surface);
+            border-radius: var(--border-radius-lg);
+            overflow: hidden;
+            transition: var(--transition);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+            .movie-card:hover {
+                transform: translateY(-8px);
+                box-shadow: var(--shadow-lg), var(--shadow-glow);
+            }
+
+        .movie-poster {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .movie-card:hover .movie-poster {
+            transform: scale(1.05);
+        }
+
+        .movie-info {
+            padding: 1.5rem;
+            flex: 1;
+        }
+
+        .movie-title {
+            color: var(--primary);
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            line-height: 1.4;
+        }
+
+        .movie-meta {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 0.75rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+            .movie-meta i {
+                color: var(--primary);
+                margin-right: 0.25rem;
+            }
+
+        .movie-description {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* Rating Stars */
+        .rating-stars {
+            color: #ffc107;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+        }
+
+        .rating-value {
+            color: var(--text-primary);
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        /* Modern Buttons */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            border-radius: 50px;
+            transition: var(--transition);
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--gradient);
+            color: white;
+            box-shadow: 0 4px 15px rgba(187, 134, 252, 0.3);
+        }
+
+            .btn-primary:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px rgba(187, 134, 252, 0.5);
+            }
+
+        .btn-success {
+            background: linear-gradient(135deg, #4caf50, #45a049);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f44336, #d32f2f);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ff9800, #f57c00);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+            .btn-outline:hover {
+                background: var(--primary);
+                color: white;
+            }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+        }
+
+        /* Badges */
+        .badge {
+            padding: 0.5rem 1rem;
+            font-weight: 600;
+            border-radius: 50px;
+        }
+
+        .badge-rating {
+            background: var(--primary);
+            color: white;
+        }
+
+        .badge-genre {
+            background: var(--surface-light);
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+            display: inline-block;
+        }
+
+        .rewatch-badge {
+            background: var(--primary);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        /* Modern Genre Buttons */
+        .genre-btn {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            color: var(--text-secondary);
+            border-radius: 50px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: var(--transition);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+            .genre-btn:hover {
+                border-color: var(--primary);
+                color: var(--primary);
+                transform: translateY(-2px);
+                box-shadow: var(--shadow-glow);
+            }
+
+            .genre-btn.active {
+                background: var(--gradient);
+                border-color: var(--primary);
+                color: white;
+            }
+
+            .genre-btn i {
+                font-size: 1.2rem;
+            }
+
+        /* Modern Footer */
+        .footer {
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            padding: 3rem 0;
+            margin-top: auto;
+        }
+
+            .footer a {
+                color: var(--text-secondary);
+                text-decoration: none;
+                transition: var(--transition);
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5rem;
+            }
+
+                .footer a:hover {
+                    color: var(--primary);
+                    transform: translateY(-2px);
+                }
+
+        .social-links a {
+            font-size: 1.5rem;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid var(--surface-light);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @@keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Loading Skeleton */
+        .skeleton {
+            background: linear-gradient( 90deg, var(--surface) 25%, var(--surface-light) 50%, var(--surface) 75% );
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+
+        @@keyframes loading {
+            0% {
+                background-position: 200% 0;
+            }
+
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        .skeleton-poster {
+            width: 100%;
+            height: 400px;
+            background: var(--surface);
+            border-radius: var(--border-radius-lg);
+        }
+
+        .skeleton-text {
+            height: 1rem;
+            background: var(--surface);
+            border-radius: var(--border-radius-sm);
+            margin-bottom: 0.5rem;
+        }
+
+            .skeleton-text:nth-child(1) {
+                width: 80%;
+            }
+
+            .skeleton-text:nth-child(2) {
+                width: 60%;
+            }
+
+            .skeleton-text:nth-child(3) {
+                width: 40%;
+            }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: var(--surface);
+            border-radius: var(--border-radius-lg);
+            border: 2px dashed var(--border);
+        }
+
+            .empty-state i {
+                font-size: 5rem;
+                color: var(--primary);
+                margin-bottom: 1.5rem;
+            }
+
+            .empty-state h3 {
+                color: var(--text-primary);
+                margin-bottom: 1rem;
+            }
+
+            .empty-state p {
+                color: var(--text-muted);
+                max-width: 400px;
+                margin: 0 auto 2rem;
+            }
+
+        /* Modern Modal */
+        .modal-content {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius-lg);
+        }
+
+        .modal-header {
+            border-bottom: 1px solid var(--border);
+            padding: 1.5rem;
+        }
+
+        .modal-title {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        .modal-footer {
+            border-top: 1px solid var(--border);
+            padding: 1.5rem;
+        }
+
+        /* Form Controls */
+        .form-control, .form-select {
+            background: var(--surface-light);
+            border: 2px solid var(--border);
+            color: var(--text-primary);
+            border-radius: var(--border-radius-sm);
+            padding: 0.75rem 1rem;
+            transition: var(--transition);
+        }
+
+            .form-control:focus, .form-select:focus {
+                border-color: var(--primary);
+                box-shadow: var(--shadow-glow);
+                background: var(--surface-light);
+                color: var(--text-primary);
+            }
+
+        .form-label {
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Alert Messages */
+        .alert {
+            border-radius: var(--border-radius-md);
+            border: none;
+            padding: 1rem 1.5rem;
+        }
+
+        .alert-success {
+            background: rgba(76, 175, 80, 0.1);
+            color: #4caf50;
+            border-left: 4px solid #4caf50;
+        }
+
+        .alert-danger {
+            background: rgba(207, 102, 121, 0.1);
+            color: #cf6679;
+            border-left: 4px solid #cf6679;
+        }
+
+        .alert-info {
+            background: rgba(187, 134, 252, 0.1);
+            color: var(--primary);
+            border-left: 4px solid var(--primary);
+        }
+
+        /* Section Headers */
+        .section-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-title {
+            color: var(--primary);
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+
+        .section-subtitle {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Grid Layouts */
+        .movies-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+            padding: 2rem 0;
+        }
+
+        /* Watched Date */
+        .watched-date {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+            .watched-date i {
+                color: var(--primary);
+            }
+
+        /* Movie Actions */
+        .movie-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        /* Carousel */
+        .carousel-caption {
+            background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+            border-radius: var(--border-radius-lg);
+            padding: 2rem;
+        }
+
+            .carousel-caption h3 {
+                color: var(--primary) !important;
+                font-size: 2rem;
+            }
+
+        .carousel-indicators [data-bs-target] {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--primary);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--surface);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 5px;
+        }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: var(--primary-dark);
+            }
+
+        /* Animations */
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        /* Responsive */
+        @@media (max-width: 768px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+
+            h2 {
+                font-size: 1.8rem;
+            }
+
+            .navbar {
+                padding: 0.5rem 1rem !important;
+            }
+
+            .navbar-brand img {
+                width: 40px;
+                height: 40px;
+            }
+
+            .navbar-title-text {
+                font-size: 1.2rem;
+            }
+
+            .search-bar {
+                width: 100%;
+                margin: 1rem 0;
+            }
+
+            .movies-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+        }
+    </style>
+    @await RenderSectionAsync("ExtraHead", required: false)
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <!-- Brand -->
+            <a class="navbar-brand" href="/home/">
+                <img src="/assets/logo/logo.jpeg" alt="Movie Diary">
+                <span class="navbar-title-text">Movie Diary</span>
+            </a>
+
+            <!-- Mobile Toggle -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Navigation -->
+            <div class="collapse navbar-collapse" id="navbarMain">
+                <div class="navbar-center-group mx-auto">
+                    <ul class="navbar-nav">
+                        <li class="nav-item">
+                            <a class="nav-link" href="/home/"><i class="bi bi-house-door me-2"></i>HOME</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/your-movies/"><i class="bi bi-film me-2"></i>YOUR MOVIES</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/watchlist/"><i class="bi bi-bookmark-star me-2"></i>WATCHLIST</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/recommendations/"><i class="bi bi-stars me-2"></i>RECOMMENDATIONS</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="search-bar">
+                    <form id="searchForm">
+                        <input type="search" id="searchInput" placeholder="Search movies..." aria-label="Search">
+                    </form>
+                </div>
+
+                <!-- User Menu -->
+                <div class="right-logo ms-3">
+                    <div class="dropdown">
+                        <a href="#" data-bs-toggle="dropdown" aria-expanded="false">
+                            <img id="userPfp" src="/assets/pfp/default.jpeg" alt="Profile">
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <a class="dropdown-item" href="/account/">
+                                    <i class="bi bi-person-circle"></i>Account Info
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="/contact/">
+                                    <i class="bi bi-envelope"></i>Contact
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item" href="#" onclick="logout()">
+                                    <i class="bi bi-box-arrow-right"></i>Logout
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main id="main-content" class="flex-grow-1">
+        @RenderBody()
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer mt-auto">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4 mb-md-0">
+                    <h5 class="text-primary mb-3">Movie Diary</h5>
+                    <p class="text-white-50 small">Your personal movie tracking and discovery platform. Track, rate, and discover your next favorite film.</p>
+                    <div class="social-links">
+                        <a href="#" class="text-white-50 me-3"><i class="bi bi-facebook"></i></a>
+                        <a href="#" class="text-white-50 me-3"><i class="bi bi-twitter-x"></i></a>
+                        <a href="#" class="text-white-50 me-3"><i class="bi bi-instagram"></i></a>
+                    </div>
+                </div>
+                <div class="col-md-2 mb-4 mb-md-0">
+                    <h6 class="text-primary mb-3">Quick Links</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="/home/" class="text-white-50 text-decoration-none small">Home</a></li>
+                        <li class="mb-2"><a href="/your-movies/" class="text-white-50 text-decoration-none small">Your Movies</a></li>
+                        <li class="mb-2"><a href="/watchlist/" class="text-white-50 text-decoration-none small">Watchlist</a></li>
+                        <li class="mb-2"><a href="/recommendations/" class="text-white-50 text-decoration-none small">Recommendations</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-2 mb-4 mb-md-0">
+                    <h6 class="text-primary mb-3">Support</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="/contact/" class="text-white-50 text-decoration-none small">Contact Us</a></li>
+                        <li class="mb-2"><a href="#" class="text-white-50 text-decoration-none small">FAQ</a></li>
+                        <li class="mb-2"><a href="#" class="text-white-50 text-decoration-none small">Privacy Policy</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h6 class="text-primary mb-3">Movie Data</h6>
+                    <p class="text-white-50 small mb-2">Powered by</p>
+                    <a href="https://www.themoviedb.org/" target="_blank" class="d-inline-block">
+                        <img src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue_square_2-d537fb228cf3ded904ef09b136fe3fec72548ebc1fea3fbbd1ad9e36364db38b.svg"
+                             alt="TMDB Logo" style="height: 30px; filter: brightness(0) invert(1);">
+                    </a>
+                    <p class="text-white-50 small mt-3 mb-0">© @DateTime.Now.Year Movie Diary. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Load user profile picture
+        document.addEventListener('DOMContentLoaded', function() {
+            fetch('/api/account-info/')
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success && data.pfp) {
+                        document.getElementById('userPfp').src = '/' + data.pfp;
+                    }
+                })
+                .catch(() => {});
+
+            // Search functionality
+            const searchForm = document.getElementById('searchForm');
+            const searchInput = document.getElementById('searchInput');
+
+            if (searchForm && searchInput) {
+                const urlParams = new URLSearchParams(window.location.search);
+                const searchParam = urlParams.get('search');
+                if (searchParam && window.location.pathname === '/home/') {
+                    searchInput.value = searchParam;
+                    if (typeof window.triggerSearch === 'function') {
+                        window.triggerSearch(searchParam);
+                    }
+                }
+
+                searchForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const query = searchInput.value.trim();
+                    if (query) {
+                        if (window.location.pathname === '/home/' && typeof window.triggerSearch === 'function') {
+                            window.triggerSearch(query);
+                        } else {
+                            window.location.href = `/home/?search=${encodeURIComponent(query)}`;
+                        }
+                    }
+                });
+            }
+        });
+
+        // Logout function
+        function logout() {
+            fetch('/logout/', {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            }).then(() => {
+                window.location.href = '/login/';
+            });
+        }
+    </script>
+    @await RenderSectionAsync("ExtraScripts", required: false)
+</body>
+</html>

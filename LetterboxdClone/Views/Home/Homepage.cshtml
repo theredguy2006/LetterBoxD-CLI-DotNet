@@ -1,0 +1,1237 @@
+﻿@{
+    ViewData["Title"] = "Movie Diary - Discover and Track Movies";
+}
+
+@section ExtraHead {
+    <style>
+        /* Fix carousel image sizing */
+        .carousel-item {
+            height: 500px;
+            background-color: var(--surface-dark);
+        }
+
+            .carousel-item img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+        /* Ensure proper image display in modal */
+        .movie-poster-container {
+            position: relative;
+            width: 100%;
+            padding-top: 150%;
+            overflow: hidden;
+            background: var(--surface-light);
+            border-radius: var(--border-radius-md);
+        }
+
+        .movie-poster {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Additional homepage-specific styles */
+        .hero-section {
+            background: linear-gradient(135deg, var(--surface) 0%, var(--background) 100%);
+            padding: 4rem 0;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+
+        .hero-subtitle {
+            font-size: 1.3rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .featured-carousel {
+            margin-bottom: 4rem;
+            border-radius: var(--border-radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+        }
+
+        .carousel-caption {
+            background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 100%);
+            border-radius: 0;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 3rem 2rem;
+            text-align: left;
+            border: none;
+        }
+
+            .carousel-caption h3 {
+                font-size: 2.5rem;
+                font-weight: 800;
+                color: white !important;
+                margin-bottom: 0.5rem;
+                text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+            }
+
+            .carousel-caption p {
+                font-size: 1.2rem;
+                color: white;
+                text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+                max-width: 600px;
+            }
+
+        .carousel-indicators {
+            margin-bottom: 1rem;
+            z-index: 20;
+        }
+
+            .carousel-indicators [data-bs-target] {
+                width: 12px;
+                height: 12px;
+                border-radius: 50%;
+                background-color: white;
+                opacity: 0.5;
+                margin: 0 5px;
+                transition: all 0.3s ease;
+            }
+
+            .carousel-indicators .active {
+                opacity: 1;
+                transform: scale(1.2);
+                background-color: var(--primary);
+            }
+
+        .carousel-control-prev,
+        .carousel-control-next {
+            width: 5%;
+            opacity: 0.8;
+            z-index: 20;
+        }
+
+            .carousel-control-prev:hover,
+            .carousel-control-next:hover {
+                opacity: 1;
+                background: rgba(0,0,0,0.3);
+            }
+
+        .carousel-control-prev-icon,
+        .carousel-control-next-icon {
+            width: 3rem;
+            height: 3rem;
+            background-size: 100% 100%;
+        }
+
+        .genre-section {
+            background: var(--surface);
+            padding: 3rem 0;
+            border-radius: var(--border-radius-lg);
+            margin-bottom: 3rem;
+        }
+
+        /* ==================== MODERN HOVER OVERLAY STYLES ==================== */
+        .movie-card {
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+            background: var(--surface);
+            border-radius: var(--border-radius-lg);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+            .movie-card:hover {
+                transform: scale(1.03);
+                z-index: 10;
+                box-shadow: var(--shadow-lg), var(--shadow-glow);
+            }
+
+        .movie-poster-container {
+            position: relative;
+            width: 100%;
+            padding-top: 150%;
+            overflow: hidden;
+            background: var(--surface-light);
+        }
+
+        .movie-poster {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .movie-card:hover .movie-poster {
+            transform: scale(1.05);
+        }
+
+        /* HOVER OVERLAY - Netflix style */
+        .movie-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient( to bottom, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.9) 50%, rgba(0, 0, 0, 0.95) 100% );
+            backdrop-filter: blur(2px);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 1.5rem;
+            border-radius: var(--border-radius-lg);
+            pointer-events: none;
+        }
+
+        .movie-card:hover .movie-overlay {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Overlay content */
+        .overlay-title {
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            line-height: 1.3;
+        }
+
+        .overlay-year {
+            color: var(--primary);
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .overlay-rating {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .overlay-stars {
+            color: #ffc107;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+
+        .overlay-rating-value {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .overlay-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .overlay-btn {
+            padding: 0.6rem;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+            .overlay-btn i {
+                font-size: 1rem;
+            }
+
+        .btn-watchlist-add {
+            background: var(--primary);
+            color: white;
+        }
+
+            .btn-watchlist-add:hover {
+                background: var(--primary-dark);
+                transform: scale(1.02);
+            }
+
+        .btn-watchlist-remove {
+            background: #dc3545;
+            color: white;
+        }
+
+            .btn-watchlist-remove:hover {
+                background: #c82333;
+                transform: scale(1.02);
+            }
+
+        .btn-rate {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+            .btn-rate:hover {
+                background: rgba(255, 255, 255, 0.3);
+            }
+
+        .btn-details {
+            background: transparent;
+            color: white;
+            border: 1px solid var(--primary);
+        }
+
+            .btn-details:hover {
+                background: var(--primary);
+            }
+
+        /* Hide old movie-info section */
+        .movie-info {
+            display: none;
+        }
+
+        /* Movies grid */
+        .movies-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1.5rem;
+            padding: 1rem 0;
+        }
+
+        /* Loading spinner */
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid var(--surface-light);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @@keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Mobile responsiveness */
+        @@media (max-width: 768px) {
+            .carousel-item {
+                height: 300px;
+            }
+
+            .carousel-caption h3 {
+                font-size: 1.5rem;
+            }
+
+            .carousel-caption p {
+                font-size: 0.9rem;
+            }
+
+            .movies-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 1rem;
+            }
+
+            .overlay-title {
+                font-size: 1rem;
+            }
+
+            .overlay-actions {
+                gap: 0.25rem;
+            }
+
+            .overlay-btn {
+                padding: 0.4rem;
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+}
+
+<!-- Hero Section -->
+<section class="hero-section text-center">
+    <div class="container">
+        <h1 class="hero-title">Discover Your Next Favorite Movie</h1>
+        <p class="hero-subtitle">Track what you watch, rate your favorites, and get personalized recommendations</p>
+    </div>
+</section>
+
+<div class="container">
+    <!-- Featured Movies Carousel -->
+    <section class="featured-carousel mb-5" aria-label="Featured movies">
+        <div id="carouselExample" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="5000">
+            <div class="carousel-indicators" id="carouselIndicators"></div>
+            <div class="carousel-inner" id="carouselInner">
+                <div class="text-center p-5">
+                    <div class="spinner mx-auto"></div>
+                    <p class="mt-3 text-muted">Loading featured movies...</p>
+                </div>
+            </div>
+            <button class="carousel-control-prev" type="button" data-bs-target="#carouselExample" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Previous</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#carouselExample" data-bs-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Next</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- Genre Navigation -->
+    <section class="genre-section">
+        <div class="section-header">
+            <h2 class="section-title">Explore by Genre</h2>
+            <p class="section-subtitle">Find your next favorite movie by browsing through different genres</p>
+        </div>
+        <div id="genres" class="d-flex flex-wrap justify-content-center gap-2 mt-4"></div>
+    </section>
+
+    <div class="text-center mb-4" id="activeFilter"></div>
+
+    <!-- Movies Section -->
+    <section aria-label="Movie collection">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="section-title mb-0" id="moviesTitle">Discover Movies</h2>
+            <span class="badge badge-rating" id="movieCount"></span>
+        </div>
+
+        <div id="loading" class="text-center my-5" style="display:none;">
+            <div class="spinner mx-auto"></div>
+            <p class="mt-3" style="color: var(--primary);">Loading amazing movies...</p>
+        </div>
+
+        <div id="error" class="alert alert-danger text-center" style="display:none;"></div>
+        <div id="moviesGrid" class="movies-grid"></div>
+
+        <div id="noResults" class="empty-state" style="display:none;">
+            <i class="bi bi-film"></i>
+            <h3>No movies found</h3>
+            <p>Try adjusting your search or filter to find what you're looking for.</p>
+        </div>
+    </section>
+</div>
+
+@section ExtraScripts {
+    <script>
+        // ==================== STATE MANAGEMENT ====================
+        let allMovies = [];
+        let genres = [];
+        let selectedGenre = null;
+        let searchQuery = '';
+        let userWatchlist = [];
+        let userRatings = {};
+        let isSearchActive = false;
+        let carouselRendered = false;
+
+        // ==================== UI HELPER FUNCTIONS ====================
+        function showLoading(show) {
+            const loading = document.getElementById('loading');
+            if (loading) loading.style.display = show ? 'block' : 'none';
+        }
+
+        function showError(msg) {
+            const err = document.getElementById('error');
+            if (err) {
+                err.style.display = msg ? 'block' : 'none';
+                err.textContent = msg || '';
+            }
+        }
+
+        function showNoResults(show, msg) {
+            const el = document.getElementById('noResults');
+            if (el) {
+                el.style.display = show ? 'block' : 'none';
+                if (msg) {
+                    const p = el.querySelector('p');
+                    if (p) p.textContent = msg;
+                }
+            }
+        }
+
+        function setMoviesTitle(title) {
+            const el = document.getElementById('moviesTitle');
+            if (el) el.textContent = title;
+        }
+
+        function setMovieCount(count) {
+            const el = document.getElementById('movieCount');
+            if (el) el.textContent = `${count} movies`;
+        }
+
+        function setActiveFilter(text) {
+            const el = document.getElementById('activeFilter');
+            if (el) {
+                el.innerHTML = text ? `<span class="badge badge-genre" style="font-size:1rem;">${text} <i class="bi bi-x-lg ms-2" style="cursor:pointer;" onclick="clearFilter()"></i></span>` : '';
+            }
+        }
+
+        function clearFilter() {
+            selectedGenre = null;
+            searchQuery = '';
+            isSearchActive = false;
+            fetchMovies();
+        }
+
+        // ==================== DATE FORMATTING ====================
+        function formatReleaseDate(dateString) {
+            if (!dateString) return 'Release date unknown';
+            try {
+                const date = new Date(dateString);
+                if (isNaN(date.getTime())) return 'Release date unknown';
+                return date.toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+            } catch {
+                return 'Release date unknown';
+            }
+        }
+
+        function getReleaseYear(dateString) {
+            if (!dateString) return 'TBA';
+            try {
+                const date = new Date(dateString);
+                if (isNaN(date.getTime())) return 'TBA';
+                return date.getFullYear().toString();
+            } catch {
+                return 'TBA';
+            }
+        }
+
+        // ==================== API CALLS ====================
+        function fetchUserWatchlist() {
+            return fetch('/api/watchlist/')
+                .then(r => r.json())
+                .then(data => {
+                    userWatchlist = (data.movies || []).map(m => m.id || m.movie_id);
+                })
+                .catch(err => {
+                    console.error('Error fetching watchlist:', err);
+                    userWatchlist = [];
+                });
+        }
+
+        function fetchUserRatings() {
+            return fetch('/api/ratings/')
+                .then(r => r.json())
+                .then(data => {
+                    userRatings = {};
+                    (data.movies || []).forEach(m => {
+                        userRatings[m.id || m.movie_id] = m.rating;
+                    });
+                })
+                .catch(err => {
+                    console.error('Error fetching ratings:', err);
+                    userRatings = {};
+                });
+        }
+
+        function fetchMovies() {
+            showLoading(true);
+            showError('');
+            showNoResults(false);
+
+            Promise.all([
+                fetch('/api/movies/').then(r => r.json()),
+                fetchUserWatchlist(),
+                fetchUserRatings()
+            ]).then(([data]) => {
+                console.log('Movies fetched:', data);
+                if (!isSearchActive) {
+                    allMovies = data;
+                    renderMovies(data);
+                    setMoviesTitle('All Genres');
+                    setMovieCount(data.length);
+                    setActiveFilter('');
+                }
+            }).catch(err => {
+                console.error('Error fetching movies:', err);
+                showError('Failed to load movies. Please try again.');
+                renderMovies([]);
+            }).finally(() => showLoading(false));
+        }
+
+        function fetchGenres() {
+            fetch('/api/genres/')
+                .then(r => r.json())
+                .then(data => {
+                    console.log('Genres fetched:', data);
+                    genres = data;
+                    renderGenres();
+                })
+                .catch(err => {
+                    console.error('Error fetching genres:', err);
+                    genres = [];
+                    renderGenres();
+                });
+        }
+
+        function fetchCarouselMovies() {
+            console.log('Fetching carousel movies...');
+            fetch('/api/movies/')
+                .then(r => {
+                    console.log('Carousel response status:', r.status);
+                    return r.json();
+                })
+                .then(data => {
+                    console.log('Carousel data received:', data);
+                    if (data && data.length > 0 && !carouselRendered) {
+                        renderCarousel(data);
+                        carouselRendered = true;
+                    } else {
+                        console.log('No carousel data or already rendered');
+                    }
+                })
+                .catch(err => {
+                    console.error('Carousel error details:', err);
+                });
+        }
+
+        function handleGenreSelect(genreId, genreName) {
+            selectedGenre = genreId;
+            searchQuery = '';
+            isSearchActive = false;
+            showLoading(true);
+            showError('');
+            showNoResults(false);
+
+            Promise.all([
+                fetch(`/api/genres/${genreId}/movies/`).then(r => r.json()),
+                fetchUserWatchlist(),
+                fetchUserRatings()
+            ]).then(([data]) => {
+                console.log('Genre movies fetched:', data);
+                renderMovies(data);
+                setMoviesTitle(`${genreName} Movies`);
+                setMovieCount(data.length);
+                setActiveFilter(`Genre: ${genreName}`);
+            }).catch(err => {
+                console.error('Error fetching genre movies:', err);
+                showError('Failed to load movies for this genre.');
+                renderMovies([]);
+            }).finally(() => showLoading(false));
+        }
+
+        function triggerSearch(query) {
+            searchQuery = query;
+            isSearchActive = !!query;
+
+            if (!query) {
+                selectedGenre = null;
+                fetchMovies();
+                return;
+            }
+
+            showLoading(true);
+            showError('');
+            showNoResults(false);
+
+            Promise.all([
+                fetch(`/api/movies/search/?q=${encodeURIComponent(query)}`).then(r => r.json()),
+                fetchUserWatchlist(),
+                fetchUserRatings()
+            ]).then(([data]) => {
+                console.log('Search results:', data);
+                renderMovies(data);
+                setMoviesTitle(`Search: "${query}"`);
+                setMovieCount(data.length);
+                setActiveFilter(`Search: ${query}`);
+            }).catch(err => {
+                console.error('Error searching movies:', err);
+                showError('Failed to search movies.');
+                renderMovies([]);
+            }).finally(() => showLoading(false));
+        }
+
+        window.triggerSearch = triggerSearch;
+
+        // ==================== RENDERING FUNCTIONS ====================
+        function renderCarousel(movies) {
+            console.log('Rendering carousel with movies:', movies);
+
+            const carouselInner = document.getElementById('carouselInner');
+            const carouselIndicators = document.getElementById('carouselIndicators');
+
+            if (!carouselInner || !carouselIndicators) {
+                console.error('Carousel elements not found');
+                return;
+            }
+
+            carouselInner.innerHTML = '';
+            carouselIndicators.innerHTML = '';
+
+            const displayMovies = movies.slice(0, 5);
+
+            displayMovies.forEach((movie, index) => {
+                const item = document.createElement('div');
+                item.className = `carousel-item ${index === 0 ? 'active' : ''}`;
+
+                const img = document.createElement('img');
+                img.className = 'd-block w-100';
+                img.alt = movie.title || 'Movie';
+                img.style.height = '500px';
+                img.style.objectFit = 'cover';
+
+                let imageUrl = '';
+                if (movie.backdrop_path) {
+                    imageUrl = `https://image.tmdb.org/t/p/original${movie.backdrop_path}`;
+                } else if (movie.poster_path) {
+                    imageUrl = `https://image.tmdb.org/t/p/original${movie.poster_path}`;
+                } else if (movie.poster) {
+                    imageUrl = movie.poster;
+                } else {
+                    imageUrl = `https://via.placeholder.com/1920x500/1a1a1a/bb86fc?text=${encodeURIComponent(movie.title || 'Movie')}`;
+                }
+
+                img.src = imageUrl;
+
+                img.onerror = function() {
+                    this.src = `https://via.placeholder.com/1920x500/1a1a1a/bb86fc?text=${encodeURIComponent(movie.title || 'Movie')}`;
+                    this.style.objectFit = 'contain';
+                };
+
+                item.appendChild(img);
+
+                let description = movie.overview || movie.description || movie.plot || movie.tagline || '';
+                let releaseYear = movie.release_date?.substring(0, 4) || movie.releaseDate?.substring(0, 4) || movie.year || '';
+
+                const caption = document.createElement('div');
+                caption.className = 'carousel-caption d-none d-md-block';
+                caption.innerHTML = `
+                    <h3>${movie.title} ${releaseYear ? `<span style="font-size:1.5rem; color:#bb86fc;">(${releaseYear})</span>` : ''}</h3>
+                    <p>${description ? description.substring(0, 150) + (description.length > 150 ? '...' : '') : 'No description available.'}</p>
+                `;
+                item.appendChild(caption);
+
+                carouselInner.appendChild(item);
+
+                const indicator = document.createElement('button');
+                indicator.type = 'button';
+                indicator.setAttribute('data-bs-target', '#carouselExample');
+                indicator.setAttribute('data-bs-slide-to', index);
+                if (index === 0) indicator.className = 'active';
+                indicator.setAttribute('aria-label', `Slide ${index + 1}`);
+                carouselIndicators.appendChild(indicator);
+            });
+        }
+
+        function renderGenres() {
+            const genresDiv = document.getElementById('genres');
+            if (!genresDiv) return;
+
+            genresDiv.innerHTML = '';
+
+            const allBtn = document.createElement('button');
+            allBtn.className = 'genre-btn' + (selectedGenre === null ? ' active' : '');
+            allBtn.innerHTML = '<i class="bi bi-collection-play"></i>All Genres';
+            allBtn.onclick = () => {
+                selectedGenre = null;
+                searchQuery = '';
+                isSearchActive = false;
+                fetchMovies();
+            };
+            genresDiv.appendChild(allBtn);
+
+            genres.forEach(g => {
+                const btn = document.createElement('button');
+                btn.className = 'genre-btn' + (selectedGenre === g.id ? ' active' : '');
+                btn.innerHTML = `<i class="bi bi-tag"></i>${g.name}`;
+                btn.onclick = () => handleGenreSelect(g.id, g.name);
+                genresDiv.appendChild(btn);
+            });
+        }
+
+        function renderMovies(movies) {
+            const grid = document.getElementById('moviesGrid');
+            if (!grid) return;
+
+            grid.innerHTML = '';
+
+            if (!movies || movies.length === 0) {
+                showNoResults(true, searchQuery ?
+                    `No movies found matching "${searchQuery}".` :
+                    'No movies found in this category.'
+                );
+                setMovieCount(0);
+                return;
+            }
+
+            showNoResults(false);
+
+            movies.forEach(m => {
+                const inWatchlist = userWatchlist.includes(m.id);
+                const userRating = userRatings[m.id];
+                const ratingValue = m.rating || 0;
+                const fullStars = Math.floor(ratingValue / 2);
+                const emptyStars = 5 - fullStars;
+                const ratingStars = '★'.repeat(fullStars) + '☆'.repeat(emptyStars);
+
+                const posterPlaceholder = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='450' viewBox='0 0 300 450'%3E%3Crect width='300' height='450' fill='%231a1a1a'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial' font-size='18' fill='%23bb86fc'%3ENo Poster%3C/text%3E%3C/svg%3E`;
+
+                const posterUrl = m.poster || posterPlaceholder;
+
+                let releaseYear = 'TBA';
+                if (m.release_date) releaseYear = m.release_date.substring(0, 4);
+                else if (m.year) releaseYear = m.year;
+                else if (m.releaseDate) releaseYear = m.releaseDate.substring(0, 4);
+                else if (m.first_air_date) releaseYear = m.first_air_date.substring(0, 4);
+
+                const card = document.createElement('div');
+                card.className = 'fade-in movie-card';
+                card.innerHTML = `
+                    <div class="movie-poster-container">
+                        <img src='${posterUrl}'
+                             class='movie-poster'
+                             alt='${m.title}'
+                             loading="lazy"
+                             onerror="this.onerror=null; this.src='${posterPlaceholder}';">
+
+                        <!-- HOVER OVERLAY - Netflix Style -->
+                        <div class="movie-overlay">
+                            <div class="overlay-title">${m.title}</div>
+                            <div class="overlay-year">${releaseYear}</div>
+
+                            <div class="overlay-rating">
+                                <span class="overlay-stars">${ratingStars}</span>
+                                <span class="overlay-rating-value">${ratingValue.toFixed(1)}</span>
+                            </div>
+
+                            <div class="overlay-actions">
+                                <button class="overlay-btn ${inWatchlist ? 'btn-watchlist-remove' : 'btn-watchlist-add'}"
+                                        onclick="toggleWatchlist(event, ${m.id})">
+                                    <i class="bi ${inWatchlist ? 'bi-bookmark-dash' : 'bi-bookmark-plus'}"></i>
+                                    ${inWatchlist ? 'Remove from Watchlist' : 'Add to Watchlist'}
+                                </button>
+
+                                <button class="btn btn-warning" onclick="showRateModal(event, ${m.id}, '${m.title.replace(/'/g, "\\'")}', ${userRating || ''})">
+                                    <i class="bi bi-star"></i>
+                                    ${userRating ? 'Update Rating' : 'Rate'}
+                                </button>
+
+                                <button class="overlay-btn btn-details"
+                                        onclick="showMovieDetail(${m.id})">
+                                    <i class="bi bi-info-circle"></i> Details
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // ==================== WATCHLIST ACTIONS ====================
+        window.toggleWatchlist = function(e, tmdbId) {
+            e.stopPropagation();
+            const inWatchlist = userWatchlist.includes(tmdbId);
+            const btn = e.target.closest('button');
+            const originalText = btn.innerHTML;
+            const originalClass = btn.className;
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Loading...';
+
+            fetch(`/api/watchlist/${inWatchlist ? 'remove' : 'add'}/`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ tmdb_id: tmdbId })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    return fetchUserWatchlist().then(() => {
+                        if (isSearchActive && searchQuery) {
+                            return triggerSearch(searchQuery);
+                        } else if (selectedGenre) {
+                            const genre = genres.find(g => g.id === selectedGenre);
+                            return handleGenreSelect(selectedGenre, genre?.name || '');
+                        } else {
+                            renderMovies(allMovies);
+                        }
+                    });
+                } else {
+                    alert(data.error || 'Failed to update watchlist.');
+                    btn.disabled = false;
+                    btn.className = originalClass;
+                    btn.innerHTML = originalText;
+                }
+            })
+            .catch(err => {
+                console.error('Watchlist error:', err);
+                alert('Failed to update watchlist. Please try again.');
+                btn.disabled = false;
+                btn.className = originalClass;
+                btn.innerHTML = originalText;
+            });
+        };
+
+        // ==================== RATING MODAL ====================
+        function createRateModal() {
+            if (document.getElementById('rateModal')) return;
+
+            const modal = document.createElement('div');
+            modal.className = 'modal fade';
+            modal.id = 'rateModal';
+            modal.tabIndex = -1;
+            modal.innerHTML = `
+                <div class='modal-dialog'>
+                    <div class='modal-content'>
+                        <div class='modal-header'>
+                            <h5 class='modal-title' id='rateModalTitle'>Rate Movie</h5>
+                            <button type='button' class='btn-close' data-bs-dismiss='modal' aria-label='Close'></button>
+                        </div>
+                        <div class='modal-body'>
+                            <div id='rateModalMovie' class='text-muted mb-3'></div>
+                            <div class="rating-input-group">
+                                <label class="form-label">Your Rating (1-10)</label>
+                                <input type='range' min='1' max='10' value='5' id='ratingSlider' class='form-range'>
+                                <div class="d-flex justify-content-between align-items-center mt-2">
+                                    <span class="badge badge-rating" id="ratingValue">5/10</span>
+                                    <input type='number' min='1' max='10' id='ratingInput' class='form-control' style="width:100px;" value='5'>
+                                </div>
+                            </div>
+                        </div>
+                        <div class='modal-footer'>
+                            <button type='button' class='btn btn-secondary' data-bs-dismiss='modal'>Cancel</button>
+                            <button type='button' class='btn btn-primary' id='rateSubmitBtn'>Submit Rating</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+                window.showRateModal = function(e, tmdbId, title, currentRating) {
+            if (e) e.stopPropagation();
+
+            // Check if detail modal is open and close it
+            const detailModal = document.getElementById('detailModal');
+            if (detailModal && detailModal.classList.contains('show')) {
+                const bsDetailModal = bootstrap.Modal.getInstance(detailModal);
+                if (bsDetailModal) {
+                    bsDetailModal.hide();
+                    setTimeout(() => {
+                        actuallyShowRateModal(tmdbId, title, currentRating);
+                    }, 300);
+                    return;
+                }
+            }
+
+            actuallyShowRateModal(tmdbId, title, currentRating);
+        };
+
+        // Extract the actual rate modal logic to a separate function
+        function actuallyShowRateModal(tmdbId, title, currentRating) {
+            createRateModal();
+
+            document.getElementById('rateModalTitle').textContent = `Rate: ${title}`;
+            document.getElementById('rateModalMovie').textContent = currentRating ?
+                `Your current rating: ${currentRating}/10` : '';
+
+            const ratingSlider = document.getElementById('ratingSlider');
+            const ratingInput = document.getElementById('ratingInput');
+            const ratingValue = document.getElementById('ratingValue');
+
+            const initialValue = currentRating || 5;
+            ratingSlider.value = initialValue;
+            ratingInput.value = initialValue;
+            ratingValue.textContent = `${initialValue}/10`;
+
+            ratingSlider.oninput = function() {
+                ratingInput.value = this.value;
+                ratingValue.textContent = `${this.value}/10`;
+            };
+
+            ratingInput.oninput = function() {
+                let val = parseInt(this.value) || 5;
+                if (val < 1) val = 1;
+                if (val > 10) val = 10;
+                ratingSlider.value = val;
+                ratingValue.textContent = `${val}/10`;
+            };
+
+            const modal = new bootstrap.Modal(document.getElementById('rateModal'));
+            modal.show();
+
+            document.getElementById('rateSubmitBtn').onclick = function() {
+                const val = parseInt(ratingInput.value);
+
+                function submitRating(force = false) {
+                    const body = { tmdb_id: tmdbId, rating: val };
+                    if (force) body.force = true;
+
+                    fetch('/api/your-movies/add/', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(body)
+                    })
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data.success) {
+                            alert('Rating submitted successfully!');
+                            modal.hide();
+                            // Refresh the page data
+                            if (typeof fetchUserMovies === 'function') {
+                                fetchUserMovies();
+                            } else if (typeof fetchMovies === 'function') {
+                                fetchMovies();
+                            } else if (typeof fetchWatchlist === 'function') {
+                                fetchWatchlist();
+                            }
+                        } else if (data.already_watched || data.already_rated) {
+                            if (confirm(data.message)) {
+                                submitRating(true);
+                            }
+                        } else {
+                            alert(data.error || 'Failed to submit rating.');
+                        }
+                    })
+                    .catch(err => {
+                        console.error('Rating error:', err);
+                        alert('Failed to submit rating. Please try again.');
+                    });
+                }
+
+                submitRating(false);
+            };
+        }
+
+        // ==================== MOVIE DETAIL MODAL ====================
+        function createDetailModal() {
+            if (document.getElementById('detailModal')) return;
+
+            const modal = document.createElement('div');
+            modal.className = 'modal fade';
+            modal.id = 'detailModal';
+            modal.tabIndex = -1;
+            modal.innerHTML = `
+                <div class='modal-dialog modal-lg'>
+                    <div class='modal-content'>
+                        <div class='modal-header'>
+                            <h5 class='modal-title' id='detailModalTitle'>Movie Details</h5>
+                            <button type='button' class='btn-close' data-bs-dismiss='modal' aria-label='Close'></button>
+                        </div>
+                        <div class='modal-body' id='detailModalBody'>
+                            <div class="text-center">
+                                <div class="spinner mx-auto"></div>
+                                <p class="mt-3 text-muted">Loading movie details...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        window.showMovieDetail = function(tmdbId) {
+            createDetailModal();
+
+            const modalEl = document.getElementById('detailModal');
+            const modal = new bootstrap.Modal(modalEl);
+            modal.show();
+
+            fetch(`/api/movie/${tmdbId}/`)
+                .then(r => {
+                    if (!r.ok) throw new Error('Failed to fetch');
+                    return r.json();
+                })
+                .then(m => {
+                    document.getElementById('detailModalTitle').textContent = m.title;
+
+                    const posterPlaceholder = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='750' viewBox='0 0 500 750'%3E%3Crect width='500' height='750' fill='%231a1a1a'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial' font-size='24' fill='%23bb86fc'%3ENo Poster%3C/text%3E%3C/svg%3E`;
+
+                    let posterUrl = posterPlaceholder;
+                    if (m.posterPath) posterUrl = `https://image.tmdb.org/t/p/w500${m.posterPath}`;
+                    else if (m.poster_path) posterUrl = `https://image.tmdb.org/t/p/w500${m.poster_path}`;
+                    else if (m.backdrop_path) posterUrl = `https://image.tmdb.org/t/p/w500${m.backdrop_path}`;
+
+                    const genres = (m.genres || []).map(g => `<span class='badge badge-genre'>${g.name}</span>`).join(' ');
+
+                    let releaseDate = 'Unknown';
+                    if (m.releaseDate) {
+                        try {
+                            const date = new Date(m.releaseDate);
+                            if (!isNaN(date.getTime())) {
+                                releaseDate = date.toLocaleDateString('en-US', {
+                                    year: 'numeric', month: 'long', day: 'numeric'
+                                });
+                            } else { releaseDate = m.releaseDate; }
+                        } catch { releaseDate = m.releaseDate; }
+                    } else if (m.release_date) {
+                        try {
+                            const date = new Date(m.release_date);
+                            if (!isNaN(date.getTime())) {
+                                releaseDate = date.toLocaleDateString('en-US', {
+                                    year: 'numeric', month: 'long', day: 'numeric'
+                                });
+                            } else { releaseDate = m.release_date; }
+                        } catch { releaseDate = m.release_date; }
+                    }
+
+                    let rating = 'N/A';
+                    if (m.voteAverage !== undefined && m.voteAverage !== null) rating = m.voteAverage.toFixed(1);
+                    else if (m.vote_average !== undefined && m.vote_average !== null) rating = m.vote_average.toFixed(1);
+
+                    let runtimeText = '';
+                    if (m.runtime && m.runtime !== 'N/A' && m.runtime !== 'Unknown') {
+                        const runtimeNum = parseInt(m.runtime);
+                        if (!isNaN(runtimeNum)) {
+                            const hours = Math.floor(runtimeNum / 60);
+                            const minutes = runtimeNum % 60;
+                            runtimeText = hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
+                        }
+                    }
+
+                    const inWatchlist = userWatchlist.includes(m.id);
+                    const userRating = userRatings[m.id];
+
+                    document.getElementById('detailModalBody').innerHTML = `
+                        <div class='row'>
+                            <div class='col-md-4'>
+                                <div class="movie-poster-container" style="padding-top: 150%;">
+                                    <img src='${posterUrl}'
+                                         alt='${m.title}'
+                                         class='movie-poster'
+                                         onerror="this.onerror=null; this.src='${posterPlaceholder}';">
+                                </div>
+                            </div>
+                            <div class='col-md-8'>
+                                <h4 class="text-primary mb-3">${m.title}</h4>
+
+                                <div class="movie-meta mb-3">
+                                    <span><i class='bi bi-calendar3'></i> ${releaseDate}</span>
+                                    <span><i class='bi bi-star-fill' style='color:#ffc107;'></i> ${rating}</span>
+                                    ${runtimeText ? `<span><i class='bi bi-clock'></i> ${runtimeText}</span>` : ''}
+                                </div>
+
+                                <div class="mb-3">${genres}</div>
+
+                                <div class="mb-4">
+                                    <h6 class="text-primary">Overview</h6>
+                                    <p>${m.overview || 'No description available.'}</p>
+                                </div>
+
+                                <div class="d-flex gap-2 flex-wrap">
+                                    <button class="btn ${inWatchlist ? 'btn-danger' : 'btn-success'}"
+                                            onclick="addToWatchlistFromDetail(${m.id})">
+                                        <i class="bi ${inWatchlist ? 'bi-bookmark-dash' : 'bi-bookmark-plus'}"></i>
+                                        ${inWatchlist ? 'Remove from Watchlist' : 'Add to Watchlist'}
+                                    </button>
+                                    <button class="btn btn-warning"
+                                            onclick="showRateModal(event, ${m.id}, '${m.title.replace(/'/g, "\\'")}', ${userRating || ''})">
+                                        <i class="bi bi-star"></i> ${userRating ? 'Update Rating' : 'Rate'}
+                                    </button>
+                                    <a href='https://www.themoviedb.org/movie/${m.id}' target='_blank' class='btn btn-primary'>
+                                        <i class='bi bi-box-arrow-up-right'></i> View on TMDb
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                })
+                .catch(err => {
+                    console.error('Error fetching movie details:', err);
+                    document.getElementById('detailModalBody').innerHTML = `
+                        <div class="text-center text-danger">
+                            <i class="bi bi-exclamation-triangle" style="font-size: 3rem;"></i>
+                            <p class="mt-3">Failed to load movie details. Please try again.</p>
+                            <button class="btn btn-primary mt-2" onclick="showMovieDetail(${tmdbId})">
+                                <i class="bi bi-arrow-repeat"></i> Retry
+                            </button>
+                        </div>
+                    `;
+                });
+        };
+
+        window.addToWatchlistFromDetail = function(movieId) {
+            const inWatchlist = userWatchlist.includes(movieId);
+            const endpoint = inWatchlist ? 'remove' : 'add';
+
+            fetch(`/api/watchlist/${endpoint}/`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ tmdb_id: movieId })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    alert(inWatchlist ? 'Removed from watchlist!' : 'Added to watchlist!');
+                    fetchUserWatchlist().then(() => {
+                        // Close and reopen modal to refresh
+                        bootstrap.Modal.getInstance(document.getElementById('detailModal')).hide();
+                        setTimeout(() => showMovieDetail(movieId), 300);
+                    });
+                } else {
+                    alert(data.error || `Failed to ${endpoint} watchlist.`);
+                }
+            })
+            .catch(err => {
+                console.error('Error updating watchlist:', err);
+                alert('Failed to update watchlist. Please try again.');
+            });
+        };
+
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded, initializing...');
+            fetchMovies();
+            fetchGenres();
+            fetchCarouselMovies();
+            createRateModal();
+            createDetailModal();
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const searchParam = urlParams.get('search');
+            if (searchParam) {
+                const searchInput = document.getElementById('searchInput');
+                if (searchInput) {
+                    searchInput.value = searchParam;
+                    isSearchActive = true;
+                    setTimeout(() => triggerSearch(searchParam), 500);
+                }
+            }
+        });
+                // ==================== MODAL MANAGEMENT ====================
+        // Close detail modal before opening rate modal
+        function openRateModalFromDetail(e, tmdbId, title, currentRating) {
+            if (e) e.stopPropagation();
+
+            // Close detail modal first
+            const detailModal = bootstrap.Modal.getInstance(document.getElementById('detailModal'));
+            if (detailModal) {
+                detailModal.hide();
+
+                // Wait for detail modal to close before opening rate modal
+                setTimeout(() => {
+                    showRateModal(null, tmdbId, title, currentRating);
+                }, 300);
+            } else {
+                showRateModal(null, tmdbId, title, currentRating);
+            }
+        }
+    </script>
+}
